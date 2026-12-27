@@ -1,0 +1,13 @@
+{
+ "frozen_at": "2026-11-13T06:13:39",
+ "objective": "store x category weekly WAPE (1,400 series)",
+ "final_test_weeks_read": false,
+ "test_metrics_computed": false,
+ "qualifying_candidates": [],
+ "selected": "C4a (Phase 22) retained",
+ "decision": "no Phase 23 candidate met the D35 rules; Phase 22 C4a retained",
+ "C4a_reference_fold3_WAPE_mean": 0.402804091108158,
+ "C4a_frozen_configuration": "outputs/p22/selection_p22.json; unscored test-period forecasts in outputs/forecasts/store_category/P22_frozen_unscored/",
+ "residual_correction_tested": false,
+ "frozen_before_any_future_evaluation": true
+}

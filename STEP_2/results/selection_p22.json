@@ -1,0 +1,51 @@
+{
+ "frozen_at": "2026-11-13T05:46:57",
+ "final_test_weeks_read": false,
+ "test_metrics_computed": false,
+ "benchmark": "ENS21 (Phase 21)",
+ "selected_candidate": [
+  "C4a_volume_group_scaling"
+ ],
+ "decision": "C4a_volume_group_scaling met all five D34 rules",
+ "final_configuration": {
+  "base": "w*PatchTST(E1) + (1-w)*LightGBM-median(P21)",
+  "w_patchtst_by_seed_fitted_on_folds_1_3": {
+   "42": 0.1,
+   "123": 0.05,
+   "2025": 0.05
+  },
+  "volume_tercile_scales_fitted_on_folds_1_3": {
+   "high": 0.99,
+   "low": 0.89,
+   "mid": 0.97
+  },
+  "volume_terciles_for_deployment": "series mean of observed weeks <= forecast origin's training end (125 for the test period)"
+ },
+ "known_trade_offs_validation_fold3": [
+  {
+   "candidate": "C0_ENS21_recipe_global_weight",
+   "store_week": 0.21106,
+   "category_week": 0.03443,
+   "chain_week": 0.0136
+  },
+  {
+   "candidate": "C4a_volume_group_scaling",
+   "store_week": 0.21288,
+   "category_week": 0.04993,
+   "chain_week": 0.0419
+  },
+  {
+   "candidate": "C4b_zero_share_group_scaling",
+   "store_week": 0.21214,
+   "category_week": 0.04429,
+   "chain_week": 0.03249
+  },
+  {
+   "candidate": "ENS21_frozen (in-sample)",
+   "store_week": 0.21092,
+   "category_week": 0.03703,
+   "chain_week": 0.02212
+  }
+ ],
+ "frozen_before_any_future_evaluation": true
+}

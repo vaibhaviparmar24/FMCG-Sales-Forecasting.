@@ -1,0 +1,18 @@
+model_id,model,family,phase,type,final_status,decision_reason,validation_fold3_available,test_setB_available
+M1,Seasonal naive,original,E1 (Phases 9-15),Statistical baseline,reference,Baseline benchmark; not a candidate.,True,True
+M2,LightGBM (Tweedie),original,E1,Machine learning: gradient-boosted trees,superseded,Replaced by its median-loss version M2-L1 in Phase 21 (validation-supported).,True,True
+M3,LSTM seq2seq,original,E1,Deep learning: recurrent encoder-decoder,not selected,Weaker than M4 in E1; weight 0 in every later ensemble.,True,True
+M4,PatchTST,original,E1,Deep learning: patch transformer,benchmark,Best original model in E1 (test set B); ensemble member in ENS19/ENS21.,True,True
+M5,STL-DCSInformer-ETS (base paper),original,E1,Hybrid: STL decomposition + Informer + ETS,rejected,Worse than the seasonal naive baseline on this weekly data.,True,True
+M6,MSTL-TFT-ETS (proposed; ran as TFT),original (proposed),E1,Hybrid design; executed as Temporal Fusion Transformer (no eligible seasonal period),not selected,Better than the base paper (Grade A) but behind M4/M3/M2; high seed variance.,True,True
+M7,M6 + LightGBM residual correction,original (proposed),E1,Hybrid + ML residual corrector,not selected,Retention failed for seed 42; effect changes sign across seeds.,True,True
+M2-P19,"LightGBM Tweedie, tuned (lr 0.02, 31 leaves)",tuned variant,Phase 19,ML,not selected,Negligible change vs M2 (test n.s.).,True,True
+M3-P19,"LSTM, learning rate 1e-4",tuned variant,Phase 19,DL,not selected,Small gain vs M3; still behind M4.,True,True
+ENS19,Ensemble M4+M3+M2 (Phase 19 weights),ensemble,Phase 19,Weighted average,not selected,Equal to M4 on test B (Grade C).,True,True
+ENS19-EQ,Equal-weight ensemble M4+M3+M2 (reference),ensemble (reference),Phase 19,Average,reference,Reference only.,True,True
+M2-L1,LightGBM-median (L1 objective),tuned variant (loss),Phase 21,ML,component of C4a,Validation and test-supported improvement over M2 (Grade A).,True,True
+ENS21,Ensemble PatchTST + LightGBM-median (Phase 21 weights),ensemble,Phase 21,Weighted average,general-purpose benchmark,Best unscaled forecast; nearly unbiased; best at aggregated levels.,True,True
+ENS21-REC,ENS21 + WLS-variance reconciliation,reconciliation variant,Phase 21,Hierarchical reconciliation,rejected,Worse on corrected validation and on test (Grade A against).,False,True
+M4-REC,PatchTST + WLS-variance reconciliation,reconciliation variant,Phase 21,Hierarchical reconciliation,rejected,Worse than M4 (Grade A against).,False,True
+C4a,LightGBM-median (+PatchTST weight 0-0.10) x volume-tercile scaling,calibration variant,Phase 22,Calibrated ensemble,SELECTED (store x category weekly WAPE),Only candidate meeting all D34 rules; retained in Phase 23.,True,False
+D3,Volume-tercile PatchTST weights + tercile scaling,calibration variant,Phase 23,Calibrated ensemble,rejected,"Failed D35 rules (size, fold 2, CI, bias guard).",True,False

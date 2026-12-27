@@ -1,0 +1,27 @@
+[project]
+name = "fmcg-sales-forecasting"
+version = "23.0.0"
+description = "FMCG weekly store x category sales forecasting (M.Tech AI & Data Science, Phases 1-23): seven models (seasonal naive, LightGBM, LSTM, PatchTST, STL-DCSInformer-ETS base paper, MSTL-TFT-ETS proposed, residual-corrected hybrid), validation-only improvements, final selected configuration C4a."
+readme = "README.md"
+requires-python = "==3.13.*"
+authors = [{ name = "Manthan Kewlani" }]
+# Direct dependencies, pinned (Phase 4 environment). The complete Windows lock (166 packages, incl. transitive and
+# Windows-only dependencies) is requirements-windows.txt; it is pre-installed in the bundled .\python folder.
+dependencies = [
+  "numpy==2.5.4", "pandas==3.1.1", "scipy==1.18.1", "statsmodels==0.15.0", "scikit-learn==1.9.1", "lightgbm==4.7.0",
+  "shap==0.54.1", "torch==2.15.0", "neuralforecast==3.3.0", "pytorch-lightning==2.6.6", "pyarrow==26.0.1",
+  "matplotlib==3.11.2", "PyYAML==6.0.3", "psutil==7.2.2", "pytest==9.2.0", "nbformat==5.11.1", "nbclient==0.11.0",
+  "ipykernel==7.4.0", "streamlit==1.66.1", "reportlab==5.1.0", "notebook==7.6.5", "openpyxl==3.1.5", "tzdata==2026.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.fmcg]
+python_runtime = "python/ (bundled CPython 3.13.18, win_amd64, conda-forge build, all packages pre-installed)"
+cpu_threads = 2
+gpu_required = false
+selected_model_store_category_weekly_wape = "C4a"
+aggregated_planning_model = "ENS21"
+test_weeks_scored_after_phase21 = false

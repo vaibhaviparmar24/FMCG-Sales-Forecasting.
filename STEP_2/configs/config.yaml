@@ -1,0 +1,114 @@
+# =============================================================================
+# FMCG Sales Forecasting - FROZEN configuration (from docs/Methodology_v5_FROZEN.md)
+# Every script reads its settings from this file. Do not edit values here without
+# a matching entry in reports/deviations_log.md.
+# =============================================================================
+project:
+  title: "FMCG Sales Forecasting Using an Advanced Hybrid Decomposition, Deep Learning and Machine Learning Approach"
+  data_description: "provided FMCG transactional dataset (origin unverified)"
+  methodology_file: "docs/Methodology_v5_FROZEN.md"
+  methodology_sha256: "5f707797e9a94de31e2fc7667806d6291978f045f296497f34ccb99d78183654"
+
+paths:
+  raw: "data/raw"
+  raw_checksums: "data/raw_checksums.sha256"
+  interim: "data/interim"
+  processed: "data/processed"
+  features: "data/features"
+  decomposition_cache: "data/decomposition_cache"
+  outputs: "outputs"
+  models: "models"
+  logs: "logs"
+
+calendar:                       # methodology 3.1
+  week_definition: "Sunday-Saturday"
+  first_week_start: "2023-02-26"   # week index 1
+  n_weeks: 156                     # last week start 2026-02-15
+  train_weeks: [1, 125]            # 2023-02-26 .. 2025-07-13  (80%)
+  test_weeks: [126, 156]           # 2025-07-20 .. 2026-02-15  (20%, FIXED)
+  validation_folds:                # expanding window, 12 weeks each, inside training only
+    - {train_end: 89,  valid: [90, 101]}
+    - {train_end: 101, valid: [102, 113]}
+    - {train_end: 113, valid: [114, 125]}
+  ramp_up_weeks: [1, 45]           # 2023-02-26 .. 2023-12-31
+  s1_post_ramp_train_weeks: [46, 125]
+
+forecast:                       # methodology 3.2
+  horizon: 12
+  origins_all: [125, 155]          # set O (31 origins)
+  origins_balanced: [125, 144]     # set B (20 origins x h 1..12)
+  origins_one_step: [125, 155]     # set B1 (h = 1)
+  fixed_origin: 125
+
+levels:                         # methodology 3.3
+  primary: ["store_id", "category_id"]
+  secondary: ["product_id"]
+  secondary_eligibility: {min_nonzero_train_share: 0.90, min_history_weeks_before_test: 52}
+  analysis_only: ["store_id", "product_id"]
+
+zero_rules:                     # methodology 3.5
+  q_estimator: "jeffreys_upper"
+  q_upper_quantile: 0.975
+  min_store_support_orders: 100
+  p_absent_threshold: 0.80
+  sensitivity_thresholds: [0.70, 0.80, 0.90]
+  input_fill: "median_last_4_observed"
+
+lssg:                           # methodology 5.0
+  ets_refit_every_weeks: 13
+  ets_refit_fallback_weeks: 26
+  complete_period_rule: true
+  decomposition_cost_limit_cpu_hours: 4
+  ets_refit_cost_limit_cpu_hours: 2
+  training_origin_strides_allowed: [1, 2, 4]
+
+seasonality:                    # methodology 5.2
+  candidate_periods: [4, 13, 26, 52]
+  min_cycles: 2
+  min_seasonal_strength: 0.30
+  min_relative_wape_gain: 0.01
+
+models:                         # methodology 5, 11.2
+  n_direct_inputs_primary: 54   # 33 L + 4 static categorical (incl. store_id) + horizon + 15 K + cat_seasonal_index
+  context_length: 52
+  M1_seasonal_naive: {season: 52}
+  M2_lightgbm: {objective: "tweedie",
+                categorical_features: ["store_id", "category_id", "store_type", "store_state"]}   # frozen 4 group E
+  M3_lstm: {layers: 2, hidden: 64, batch: 256, loss: "MAE"}
+  M4_patchtst: {d_model: 64, heads: 4, encoder_layers: 2, patch_len: 8, stride: 4, padding_patch: "end", expected_patches: 13}
+  M5_stl_dcsinformer_ets: {stl_period: 52, d_model: 64, heads: 4, encoder_layers: 2, decoder_layers: 1, label_len: 26,
+                           dilations: [1, 2, 4], kernel: 2, ets: "AAM", offset_rule: "1_minus_min_S",
+                           fluctuation_time_window: 1, fluctuation_weight: 0.1}
+  M6_mstl_tft_ets: {hidden: 32, heads: 4, dropout: 0.1, quantiles: [0.1, 0.5, 0.9], seasonal_ets: "ANA",
+                    static_categoricals: ["store_id", "category_id", "store_type", "store_state"]}   # frozen 5.2
+  M7_residual_correction: {objective: "l2", retention_min_relative_wape_gain: 0.01}
+
+training:                       # methodology 11.3
+  max_epochs: 50
+  early_stopping_patience: 5
+  seeds: [42, 123, 2025]
+  torch_threads: 2
+  dl_run_limit_hours: 2
+  e1_total_limit_cpu_hours: 24
+
+evaluation:                     # methodology 9
+  primary_metric: "WAPE"
+  metrics: ["MAE", "RMSE", "WAPE", "MASE", "MAPE_pos", "Bias", "Pinball", "Coverage80"]
+  mase_scale_weeks: [1, 125]
+  bootstrap: {cluster: "store_id", resamples: 2000, ci: 0.95}
+  twoway_cluster: {clusters: ["store_id", "target_week"], df: 30, reliability_ratio: [0.80, 1.25]}
+  holm_alpha: 0.05
+  dm: {horizon: 1, newey_west_lag: 3, ljung_box_lags: 4}
+  coverage_subset_threshold: 0.90
+
+zero_sales_analysis:            # methodology 6-7
+  post_ramp_weeks: [46, 156]
+  mk_block_weeks: 4
+  mk_min_blocks: 20
+  mk_min_nonzero_weeks: 10
+  fdr_q: 0.05
+  max_missing_share_for_run_test: 0.10
+  permutation_copies: 20
+  permutation_pairs_sample: 1000
+  store_drop: {ratio_to_median8: 0.50, robust_z: -3.0}
+  pair_drop: {ratio_8w: 0.40, min_prev_units: 4}
